@@ -1,0 +1,172 @@
+/* ==========================================================================
+   Kiln docs: design system
+   Direction: developer tool. Dense, cool-neutral, low ornament, high contrast.
+   One accent (the logo's ember) and it means one thing: "you are here" and
+   "primary action". Motion is limited to state feedback. Radii vary by role.
+   ========================================================================== */
+
+@import "tailwindcss";
+
+/* Self-hosted variable fonts (Geist, OFL). swap: text shows at once, no blocking. */
+@font-face {
+  font-family: "Geist";
+  src: url("./assets/fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("./assets/fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---- Tokens: raw values, both themes ---------------------------------- */
+:root {
+  --bg: #fafafa;
+  --bg-soft: #f1f1f3;
+  --text: #3a3a42;
+  --heading: #111113;
+  --muted: #5c616d;
+  --border: #e4e4e7;
+  --border-strong: #858a96;
+  --brand: #b4370c;
+  --brand-hover: #922c08;
+  --code-bg: #0f1012;
+  --code-text: #e6e6ea;
+  --focus: #b4370c;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0c0c0e;
+  --bg-soft: #141417;
+  --text: #c8c8cf;
+  --heading: #f4f4f5;
+  --muted: #9d9daa;
+  --border: #27272c;
+  --border-strong: #666b7b;
+  --brand: #ff8a5c;
+  --brand-hover: #ffb08c;
+  --code-bg: #09090a;
+  --code-text: #e6e6ea;
+  --focus: #ff8a5c;
+  color-scheme: dark;
+}
+
+/* ---- Tailwind theme: maps the tokens to utilities --------------------- */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-soft: var(--bg-soft);
+  --color-text: var(--text);
+  --color-heading: var(--heading);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-brand: var(--brand);
+  --color-code-bg: var(--code-bg);
+  --color-code-text: var(--code-text);
+
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Type scale: 1.25 ratio for docs, bigger jumps at the top. */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.5rem;
+  --text-4xl: 3.5rem;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration-fast: 150ms;
+}
+
+/* ---- Base ------------------------------------------------------------- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.6;
+  }
+  h1, h2, h3, h4 {
+    color: var(--heading);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  code, pre, kbd {
+    font-family: var(--font-mono);
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--brand) 22%, transparent);
+  }
+}
+
+/* ---- Components (layered below utilities so `hidden`, `md:flex` win) -- */
+@layer components {
+  /* Syntax tokens for CodeBlock. Dark on purpose in both themes. */
+  .tok-comment { color: #7d8590; font-style: italic; }
+  .tok-string  { color: #a5d6a7; }
+  .tok-keyword { color: #ff9e7a; }
+  .tok-fn      { color: #9cc9ff; }
+  .tok-tag     { color: #ffcf8b; }
+  .tok-number  { color: #d7b8ff; }
+  .tok-flag    { color: #ffcf8b; }
+  .tok-ident   { color: var(--code-text); }
+
+  /* Terminal panel: static output, no typing loop. */
+  .term { color: #d4d4d8; }
+  .term-prompt { color: #a1a1aa; }
+  .term-ok     { color: #7ee2a8; }
+  .term-warn   { color: #f5c26b; }
+  .term-err    { color: #ff8a8a; }
+  .term-accent { color: #ff9e7a; }
+
+  /* Heading permalinks: visible on hover AND on keyboard focus. */
+  .permalink {
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+  .group:hover .permalink,
+  .permalink:focus-visible {
+    opacity: 1;
+  }
+
+  /* Sidebar active marker. */
+  .nav-link {
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+}
+
+/* ---- Motion: state feedback only. Reduced motion turns it off. -------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html { scroll-behavior: smooth; }
